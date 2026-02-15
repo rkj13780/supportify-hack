@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Supportify — Agent Console</title>
+    <style>
+      :root {
+        --bg: #0b1220;
+        --panel: rgba(255, 255, 255, 0.06);
+        --panel2: rgba(255, 255, 255, 0.08);
+        --border: rgba(255, 255, 255, 0.12);
+        --text: rgba(255, 255, 255, 0.92);
+        --muted: rgba(255, 255, 255, 0.65);
+        --muted2: rgba(255, 255, 255, 0.5);
+        --good: #2ee59d;
+        --warn: #ffcc66;
+        --bad: #ff6b6b;
+        --accent: #7c5cff;
+      }
+
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Arial;
+        background: radial-gradient(1000px 600px at 20% 0%, rgba(124, 92, 255, 0.25), transparent 55%),
+                    radial-gradient(900px 600px at 70% 10%, rgba(46, 229, 157, 0.18), transparent 55%),
+                    var(--bg);
+        color: var(--text);
+      }
+      a { color: inherit; }
+
+      .app {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 24px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 16px;
+        border: 1px solid var(--border);
+        background: linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.05));
+        border-radius: 16px;
+        backdrop-filter: blur(8px);
+      }
+      .brand {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .brand h1 {
+        margin: 0;
+        font-size: 18px;
+        letter-spacing: 0.2px;
+      }
+      .brand .sub {
+        font-size: 12px;
+        color: var(--muted);
+      }
+
+      .controls {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 10px;
+        border-radius: 999px;
+        background: rgba(255,255,255,0.07);
+        border: 1px solid rgba(255,255,255,0.12);
+        font-size: 12px;
+        color: var(--muted);
+      }
+      .dot {
+        width: 9px;
+        height: 9px;
+        border-radius: 999px;
+        background: var(--bad);
+        box-shadow: 0 0 0 3px rgba(255,107,107,0.15);
+      }
+
+      button {
+        padding: 9px 12px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255,255,255,0.08);
+        color: var(--text);
+        cursor: pointer;
+        font-size: 13px;
+      }
+      button:hover { background: rgba(255,255,255,0.12); }
+      button:active { transform: translateY(1px); }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 340px;
+        gap: 16px;
+        margin-top: 16px;
+      }
+      @media (max-width: 980px) {
+        .layout { grid-template-columns: 1fr; }
+      }
+
+      .card {
+        border: 1px solid var(--border);
+        background: rgba(255,255,255,0.06);
+        border-radius: 16px;
+        overflow: hidden;
+      }
+      .card .hd {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 14px;
+        border-bottom: 1px solid rgba(255,255,255,0.10);
+        background: rgba(255,255,255,0.05);
+      }
+      .card .hd .title {
+        font-size: 13px;
+        color: var(--muted);
+        letter-spacing: 0.2px;
+      }
+      .card .bd { padding: 14px; }
+
+      .timeline {
+        height: 66vh;
+        overflow: auto;
+        padding: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+      .empty {
+        border: 1px dashed rgba(255,255,255,0.18);
+        border-radius: 16px;
+        padding: 16px;
+        background: rgba(255,255,255,0.04);
+        color: var(--muted);
+      }
+      .empty h2 {
+        margin: 0 0 8px 0;
+        font-size: 14px;
+        color: rgba(255,255,255,0.86);
+      }
+      .empty .steps {
+        display: grid;
+        gap: 6px;
+        font-size: 13px;
+        line-height: 1.35;
+      }
+      .hint {
+        font-size: 12px;
+        color: var(--muted2);
+        margin-top: 10px;
+      }
+      .msg {
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 14px;
+        padding: 12px 12px;
+        background: rgba(255,255,255,0.06);
+      }
+      .msg .meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 12px;
+        color: var(--muted2);
+        margin-bottom: 8px;
+      }
+      .badge {
+        font-size: 11px;
+        padding: 4px 8px;
+        border-radius: 999px;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(255,255,255,0.07);
+        color: var(--muted);
+      }
+      .badge.ai { border-color: rgba(124,92,255,0.45); color: rgba(206,196,255,0.95); }
+      .badge.status { border-color: rgba(255,204,102,0.45); color: rgba(255,230,186,0.95); }
+      .msg .text { white-space: pre-wrap; line-height: 1.4; font-size: 14px; }
+
+      .sections { display: grid; gap: 10px; }
+      .section {
+        border: 1px solid rgba(255,255,255,0.10);
+        border-radius: 14px;
+        background: rgba(255,255,255,0.04);
+        padding: 10px;
+      }
+      .section .sh {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-bottom: 6px;
+      }
+      .section .sh .h {
+        font-size: 12px;
+        letter-spacing: 0.2px;
+        color: rgba(255,255,255,0.86);
+      }
+      .section .sb {
+        white-space: pre-wrap;
+        line-height: 1.38;
+        font-size: 14px;
+        color: rgba(255,255,255,0.92);
+      }
+      .section.script {
+        border-color: rgba(46,229,157,0.25);
+        background: rgba(46,229,157,0.06);
+      }
+      .section.actions {
+        border-color: rgba(124,92,255,0.25);
+        background: rgba(124,92,255,0.05);
+      }
+      .section .mini {
+        padding: 6px 10px;
+        border-radius: 12px;
+        border: 1px solid rgba(255,255,255,0.16);
+        background: rgba(255,255,255,0.06);
+        color: var(--text);
+        cursor: pointer;
+        font-size: 12px;
+      }
+      .section .mini:hover { background: rgba(255,255,255,0.10); }
+
+      .kv {
+        display: grid;
+        grid-template-columns: 120px 1fr;
+        gap: 8px 10px;
+        font-size: 12px;
+      }
+      .k { color: var(--muted2); }
+      .v { color: var(--text); overflow: hidden; text-overflow: ellipsis; }
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        padding: 2px 6px;
+        border-radius: 8px;
+        background: rgba(255,255,255,0.08);
+        border: 1px solid rgba(255,255,255,0.12);
+      }
+
+      .toast {
+        position: fixed;
+        bottom: 18px;
+        right: 18px;
+        max-width: 420px;
+        padding: 12px 12px;
+        border-radius: 14px;
+        border: 1px solid rgba(255,255,255,0.14);
+        background: rgba(12, 18, 32, 0.92);
+        color: var(--text);
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+        display: none;
+      }
+      .toast .t { font-size: 12px; color: var(--muted); margin-bottom: 6px; }
+      .toast .m { font-size: 13px; white-space: pre-wrap; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <div class="topbar">
+        <div class="brand">
+          <h1>Supportify — Customer Support Agent Assistant</h1>
+          <div class="sub">Realtime suggestions from your backend over <code>/agent_ws</code></div>
+        </div>
+        <div class="controls">
+          <div class="pill"><span class="dot" id="dot"></span><span id="status">Disconnected</span></div>
+          <button id="reconnect">Reconnect</button>
+          <button id="copyLast">Copy last</button>
+          <button id="copyAll">Copy all</button>
+          <button id="clear">Clear</button>
+        </div>
+      </div>
+
+      <div class="layout">
+        <div class="card">
+          <div class="hd">
+            <div class="title">Suggestions</div>
+            <div class="pill">WS: <span id="wsUrl"></span></div>
+          </div>
+          <div class="timeline" id="timeline">
+            <div class="empty" id="empty">
+              <h2>Ready when you are</h2>
+              <div class="steps">
+                <div><strong>1.</strong> Keep this page open during the call.</div>
+                <div><strong>2.</strong> In Omi, set the audio webhook to <code>/omi_audio</code>.</div>
+                <div><strong>3.</strong> When audio arrives, suggestions will appear here.</div>
+              </div>
+              <div class="hint">Tip: Use <strong>Copy last</strong> to quickly paste a suggested reply into your chat/call notes.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="hd">
+            <div class="title">Session</div>
+            <div class="badge" id="msgCount">0 messages</div>
+          </div>
+          <div class="bd">
+            <div class="kv">
+              <div class="k">UI</div>
+              <div class="v"><code id="uiUrl"></code></div>
+
+              <div class="k">Webhook</div>
+              <div class="v"><code id="webhookUrl"></code></div>
+
+              <div class="k">How to use</div>
+              <div class="v" style="color: var(--muted); line-height: 1.35;">
+                1) Ask a clarifying question if needed.<br />
+                2) Follow “Recommended actions”.<br />
+                3) Read “What to say next” verbatim.
+              </div>
+
+              <div class="k">Last update</div>
+              <div class="v" id="lastUpdate">—</div>
+
+              <div class="k">Tip</div>
+              <div class="v" style="color: var(--muted);">Keep this page open while the call is active.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast">
+      <div class="t">Status</div>
+      <div class="m" id="toastMsg"></div>
+    </div>
+
+    <script>
+      const statusEl = document.getElementById('status');
+      const dotEl = document.getElementById('dot');
+      const wsUrlEl = document.getElementById('wsUrl');
+      const uiUrlEl = document.getElementById('uiUrl');
+      const webhookUrlEl = document.getElementById('webhookUrl');
+      const timelineEl = document.getElementById('timeline');
+      const emptyEl = document.getElementById('empty');
+      const reconnectBtn = document.getElementById('reconnect');
+      const copyLastBtn = document.getElementById('copyLast');
+      const copyAllBtn = document.getElementById('copyAll');
+      const clearBtn = document.getElementById('clear');
+      const msgCountEl = document.getElementById('msgCount');
+      const lastUpdateEl = document.getElementById('lastUpdate');
+      const toastEl = document.getElementById('toast');
+      const toastMsgEl = document.getElementById('toastMsg');
+
+      let ws;
+      let messages = [];
+      let toastTimer;
+
+      function nowTs() {
+        const d = new Date();
+        return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      }
+
+      function setStatus(state) {
+        if (state === 'connected') {
+          statusEl.textContent = 'Connected';
+          dotEl.style.background = 'var(--good)';
+          dotEl.style.boxShadow = '0 0 0 3px rgba(46,229,157,0.18)';
+          return;
+        }
+        if (state === 'error') {
+          statusEl.textContent = 'Error';
+          dotEl.style.background = 'var(--warn)';
+          dotEl.style.boxShadow = '0 0 0 3px rgba(255,204,102,0.18)';
+          return;
+        }
+        statusEl.textContent = 'Disconnected';
+        dotEl.style.background = 'var(--bad)';
+        dotEl.style.boxShadow = '0 0 0 3px rgba(255,107,107,0.18)';
+      }
+
+      function toast(message) {
+        toastMsgEl.textContent = message;
+        toastEl.style.display = 'block';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.style.display = 'none';
+        }, 4500);
+      }
+
+      function renderCount() {
+        msgCountEl.textContent = `${messages.length} message${messages.length === 1 ? '' : 's'}`;
+        if (emptyEl) {
+          emptyEl.style.display = messages.length ? 'none' : 'block';
+        }
+      }
+
+      function cleanLine(s) {
+        return String(s || '').replace(/^\s+|\s+$/g, '');
+      }
+
+      function parseStructuredSuggestion(text) {
+        const raw = String(text || '');
+        const lines = raw.split(/\r?\n/);
+        const sections = [];
+
+        const headers = [
+          { key: 'summary', rx: /^\s*1\)\s*Customer summary\s*:\s*/i, label: 'Customer summary' },
+          { key: 'issue', rx: /^\s*2\)\s*Likely issue\s*:\s*/i, label: 'Likely issue' },
+          { key: 'actions', rx: /^\s*3\)\s*Recommended actions\s*\(bullets\)\s*:\s*/i, label: 'Recommended actions' },
+          { key: 'say', rx: /^\s*4\)\s*What to say next\s*\(verbatim\)\s*:\s*/i, label: 'What to say next (verbatim)' },
+          { key: 'edges', rx: /^\s*5\)\s*If customer resists\s*\/\s*edge cases\s*:\s*/i, label: 'Edge cases' },
+          { key: 'esc', rx: /^\s*6\)\s*Escalate if\s*:\s*/i, label: 'Escalate if' },
+          { key: 'qs', rx: /^\s*7\)\s*Clarifying questions\s*\(if needed\)\s*:\s*/i, label: 'Clarifying questions' },
+        ];
+
+        let current = null;
+        let buf = [];
+
+        function flush() {
+          if (!current) return;
+          const val = cleanLine(buf.join('\n'));
+          if (val) sections.push({ key: current.key, label: current.label, value: val });
+          buf = [];
+        }
+
+        for (const line of lines) {
+          const h = headers.find(x => x.rx.test(line));
+          if (h) {
+            flush();
+            current = h;
+            buf.push(line.replace(h.rx, ''));
+            continue;
+          }
+          if (current) buf.push(line);
+        }
+        flush();
+
+        if (!sections.length) {
+          return [{ key: 'raw', label: 'Suggestion', value: raw.trim() }];
+        }
+        return sections;
+      }
+
+      function addMessage(type, text) {
+        const item = { type, text: String(text ?? ''), ts: nowTs() };
+        messages.push(item);
+        renderCount();
+        lastUpdateEl.textContent = item.ts;
+
+        const el = document.createElement('div');
+        el.className = 'msg';
+
+        const badge = document.createElement('span');
+        badge.className = `badge ${type === 'ai_suggestion' ? 'ai' : 'status'}`;
+        badge.textContent = (type === 'ai_suggestion') ? 'AI suggestion' : 'Status';
+
+        const meta = document.createElement('div');
+        meta.className = 'meta';
+        const left = document.createElement('div');
+        left.style.display = 'flex';
+        left.style.alignItems = 'center';
+        left.style.gap = '8px';
+        left.appendChild(badge);
+
+        const ts = document.createElement('span');
+        ts.textContent = item.ts;
+        left.appendChild(ts);
+
+        const right = document.createElement('button');
+        right.textContent = 'Copy';
+        right.style.padding = '6px 10px';
+        right.style.borderRadius = '10px';
+        right.onclick = async () => {
+          try {
+            await navigator.clipboard.writeText(item.text);
+            toast('Copied to clipboard');
+          } catch {
+            toast('Copy failed (clipboard permission)');
+          }
+        };
+
+        meta.appendChild(left);
+        meta.appendChild(right);
+
+        const body = document.createElement('div');
+        if (type === 'ai_suggestion') {
+          const sections = parseStructuredSuggestion(item.text);
+          const grid = document.createElement('div');
+          grid.className = 'sections';
+
+          for (const s of sections) {
+            const sec = document.createElement('div');
+            sec.className = 'section';
+            if (s.key === 'say') sec.classList.add('script');
+            if (s.key === 'actions') sec.classList.add('actions');
+
+            const sh = document.createElement('div');
+            sh.className = 'sh';
+            const h = document.createElement('div');
+            h.className = 'h';
+            h.textContent = s.label;
+
+            const mini = document.createElement('button');
+            mini.className = 'mini';
+            mini.textContent = 'Copy';
+            mini.onclick = async () => {
+              try {
+                await navigator.clipboard.writeText(s.value);
+                toast('Copied');
+              } catch {
+                toast('Copy failed (clipboard permission)');
+              }
+            };
+
+            sh.appendChild(h);
+            sh.appendChild(mini);
+
+            const sb = document.createElement('div');
+            sb.className = 'sb';
+            sb.textContent = s.value;
+
+            sec.appendChild(sh);
+            sec.appendChild(sb);
+            grid.appendChild(sec);
+          }
+          body.appendChild(grid);
+        } else {
+          body.className = 'text';
+          body.textContent = item.text;
+        }
+
+        el.appendChild(meta);
+        el.appendChild(body);
+
+        timelineEl.appendChild(el);
+        timelineEl.scrollTop = timelineEl.scrollHeight;
+      }
+
+      function connect() {
+        const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+        const url = `${proto}://${location.host}/agent_ws`;
+        wsUrlEl.textContent = url;
+        uiUrlEl.textContent = location.href;
+        webhookUrlEl.textContent = `${location.origin}/omi_audio`;
+
+        ws = new WebSocket(url);
+
+        ws.onopen = () => {
+          setStatus('connected');
+          try { ws.send('ping'); } catch {}
+          toast('Connected');
+        };
+
+        ws.onmessage = (evt) => {
+          try {
+            const msg = JSON.parse(evt.data);
+            if (msg && msg.type === 'ai_suggestion') {
+              addMessage('ai_suggestion', msg.text);
+              return;
+            }
+            if (msg && msg.type === 'status') {
+              addMessage('status', msg.text);
+              toast(msg.text);
+              return;
+            }
+            addMessage('status', evt.data);
+          } catch {
+            addMessage('status', evt.data);
+          }
+        };
+
+        ws.onclose = () => {
+          setStatus('disconnected');
+          toast('Disconnected');
+        };
+
+        ws.onerror = () => {
+          setStatus('error');
+        };
+      }
+
+      reconnectBtn.onclick = () => {
+        try { ws && ws.close(); } catch {}
+        connect();
+      };
+
+      clearBtn.onclick = () => {
+        messages = [];
+        timelineEl.textContent = '';
+        if (emptyEl) timelineEl.appendChild(emptyEl);
+        renderCount();
+        lastUpdateEl.textContent = '—';
+      };
+
+      copyLastBtn.onclick = async () => {
+        const last = [...messages].reverse().find(m => m.type === 'ai_suggestion');
+        if (!last) { toast('No AI suggestion to copy yet'); return; }
+        try {
+          await navigator.clipboard.writeText(last.text);
+          toast('Copied last suggestion');
+        } catch {
+          toast('Copy failed (clipboard permission)');
+        }
+      };
+
+      copyAllBtn.onclick = async () => {
+        if (!messages.length) { toast('Nothing to copy'); return; }
+        const text = messages
+          .map(m => `[${m.ts}] ${m.type === 'ai_suggestion' ? 'AI' : 'STATUS'}\n${m.text}`)
+          .join('\n\n');
+        try {
+          await navigator.clipboard.writeText(text);
+          toast('Copied all messages');
+        } catch {
+          toast('Copy failed (clipboard permission)');
+        }
+      };
+
+      setStatus('disconnected');
+      renderCount();
+      connect();
+    </script>
+  </body>
+</html>

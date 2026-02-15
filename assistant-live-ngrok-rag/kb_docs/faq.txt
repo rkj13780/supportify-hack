@@ -1,0 +1,5 @@
+Q: How do I reset my password?
+A: Go to https://example.com/reset and follow instructions.
+
+Q: Where can I check my order status?
+A: Visit https://example.com/orders and sign in.

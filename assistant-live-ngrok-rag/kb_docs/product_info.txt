@@ -1,0 +1,6 @@
+Supportify is a customer support assistant that can provide live suggestions to agents during calls.
+
+Key features:
+- Live suggestions powered by Gemini Live
+- Knowledge-base grounded responses using a local vector store
+- Simple webhook for ingesting realtime audio bytes

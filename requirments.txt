@@ -1,0 +1,9 @@
+fastapi
+uvicorn
+websockets
+pyngrok
+chromadb
+openai
+langchain
+google-genai
+python-dotenv

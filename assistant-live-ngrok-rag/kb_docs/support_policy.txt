@@ -1,0 +1,4 @@
+Support policy:
+- Business hours: Mon-Fri, 9am-6pm local time
+- SLA: First response within 24 hours for standard requests
+- Refunds: Eligible within 14 days of purchase if unused
